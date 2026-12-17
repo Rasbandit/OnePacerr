@@ -330,12 +330,10 @@ export class TorrentController {
 			const reseed = this.reseeds.get(t.hash.toLowerCase())
 
 			if (t.progress >= 1) {
-				if (stopped) {
-					await this.client.startTorrent(t.hash)
-					await this.client.swapTags?.(t.hash, RESEED_TAG, RESEEDED_TAG)
-					this.reseeds.delete(t.hash.toLowerCase())
-					Logger.info(`Reseed verified, seeding '${t.name || t.hash}'...`)
-				}
+				if (stopped) await this.client.startTorrent(t.hash)
+				await this.client.swapTags?.(t.hash, RESEED_TAG, RESEEDED_TAG)
+				this.reseeds.delete(t.hash.toLowerCase())
+				Logger.info(`Reseed verified, seeding '${t.name || t.hash}'...`)
 			} else if (
 				Date.now() / 1000 - (t.added_on ?? Infinity) >
 				RESEED_TIMEOUT

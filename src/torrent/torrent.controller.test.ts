@@ -362,6 +362,21 @@ describe('Reseed present files', () => {
 			)
 		})
 
+		it('Retags an already-running verified torrent without restarting it', async () => {
+			client.getAllTorrents.mockResolvedValue([
+				reseeding({ state: 'stalledUP', progress: 1 }),
+			])
+
+			await processReseeds()
+
+			expect(client.startTorrent).not.toHaveBeenCalled()
+			expect(client.swapTags).toHaveBeenCalledWith(
+				info.hash,
+				RESEED_TAG,
+				RESEEDED_TAG,
+			)
+		})
+
 		it('Waits while metadata or checking is pending', async () => {
 			client.getAllTorrents.mockResolvedValue([
 				reseeding({ state: 'metaDL', size: 0 }),
