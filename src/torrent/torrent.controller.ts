@@ -30,6 +30,7 @@ import {
 	ITorrentController,
 	QueueDownloadResult,
 	RESEED_TAG,
+	RESEEDED_TAG,
 	Torrent,
 	TorrentClient,
 	TorrentConnectionError,
@@ -331,6 +332,7 @@ export class TorrentController {
 			if (t.progress >= 1) {
 				if (stopped) {
 					await this.client.startTorrent(t.hash)
+					await this.client.swapTags?.(t.hash, RESEED_TAG, RESEEDED_TAG)
 					this.reseeds.delete(t.hash.toLowerCase())
 					Logger.info(`Reseed verified, seeding '${t.name || t.hash}'...`)
 				}
