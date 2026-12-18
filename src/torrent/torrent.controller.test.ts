@@ -19,6 +19,7 @@ import type { MetadataController } from '../metadata/metadata.controller.js'
 import type { PipelineController } from '../pipeline/pipeline.controller.js'
 import { Context } from '../util/context.js'
 import type { ITorrentController, Torrent } from './torrent.model.js'
+import { RESEED_TAG, RESEEDED_TAG } from './torrent.model.js'
 import { TorrentController } from './torrent.controller.js'
 
 const CRC32 = 'ABCD1234'
@@ -153,6 +154,7 @@ describe('Reseed present files', () => {
 		startTorrent: ReturnType<typeof vi.fn>
 		removeTorrent: ReturnType<typeof vi.fn>
 		recheckTorrent: ReturnType<typeof vi.fn>
+		swapTags: ReturnType<typeof vi.fn>
 	}
 
 	const TORRENT_NAME = `[One Pace][1] Romance Dawn 01 [1080p][${CRC32}].mkv`
@@ -185,6 +187,7 @@ describe('Reseed present files', () => {
 			startTorrent: vi.fn().mockResolvedValue(undefined),
 			removeTorrent: vi.fn().mockResolvedValue(undefined),
 			recheckTorrent: vi.fn().mockResolvedValue(undefined),
+			swapTags: vi.fn().mockResolvedValue(undefined),
 		}
 		controller = new TorrentController()
 		;(controller as unknown as { client: unknown }).client = client
@@ -343,6 +346,35 @@ describe('Reseed present files', () => {
 
 			expect(client.startTorrent).toHaveBeenCalledWith(info.hash)
 			expect(client.removeTorrent).not.toHaveBeenCalled()
+		})
+
+		it('Retags a verified torrent so a later pause is never undone', async () => {
+			client.getAllTorrents.mockResolvedValue([
+				reseeding({ state: 'pausedUP', progress: 1 }),
+			])
+
+			await processReseeds()
+
+			expect(client.swapTags).toHaveBeenCalledWith(
+				info.hash,
+				RESEED_TAG,
+				RESEEDED_TAG,
+			)
+		})
+
+		it('Retags an already-running verified torrent without restarting it', async () => {
+			client.getAllTorrents.mockResolvedValue([
+				reseeding({ state: 'stalledUP', progress: 1 }),
+			])
+
+			await processReseeds()
+
+			expect(client.startTorrent).not.toHaveBeenCalled()
+			expect(client.swapTags).toHaveBeenCalledWith(
+				info.hash,
+				RESEED_TAG,
+				RESEEDED_TAG,
+			)
 		})
 
 		it('Waits while metadata or checking is pending', async () => {

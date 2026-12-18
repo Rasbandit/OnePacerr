@@ -36,10 +36,13 @@ export interface ITorrentController {
 	startTorrent?(hash: string): Promise<void>
 	recheckTorrent?(hash: string): Promise<void>
 	removeTorrent?(hash: string, deleteFiles: boolean): Promise<void>
+	swapTags?(hash: string, remove: string, add: string): Promise<void>
 }
 
 /** Tag on reseeded torrents, resumed only after a full recheck */
 export const RESEED_TAG = 'onepacerr-reseed'
+/** Replaces RESEED_TAG once verified, so the torrent is no longer managed (a later pause stays paused) */
+export const RESEEDED_TAG = 'onepacerr-reseeded'
 
 export class TorrentConnectionError extends Error {
 	constructor(message?: string, options?: { cause?: unknown }) {

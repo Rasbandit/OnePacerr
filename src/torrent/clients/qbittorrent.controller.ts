@@ -82,6 +82,11 @@ export class qBittorrentController implements ITorrentController {
 		await this.client.startTorrent(hash)
 	}
 
+	public async swapTags(hash: string, remove: string, add: string) {
+		await this.client.addTorrentTags(hash, add)
+		await this.client.removeTorrentTags(hash, remove)
+	}
+
 	public async recheckTorrent(hash: string) {
 		await this.client.recheckTorrent(hash)
 	}
